@@ -1,0 +1,771 @@
+/* =========================================================
+   GEC Bank — Credit Card Underwriting
+   Identity: "Ledger & Stamp" — a paper underwriting desk
+   run by a scanning engine. Deep emerald ledger ink,
+   a copper stamp accent for verdicts, dot-grid paper texture.
+   Type: Fraunces (display) / Manrope (body) / Space Mono (data)
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..900&family=Manrope:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --ink:        #14211c;
+  --muted:      #5c6b64;
+  --paper:      #eef1ee;
+  --paper-card: #ffffff;
+  --line:       #dde5df;
+
+  --emerald-deep: #0d3b30;
+  --emerald-mid:  #145c4b;
+  --emerald-edge: #1c7a63;
+
+  --copper:       #d97b29;
+  --copper-light: #f0a860;
+  --copper-dim:   rgba(217, 123, 41, 0.16);
+
+  --success:    #1f8f6f;
+  --success-bg: #e6f4ee;
+  --danger:     #c1443b;
+  --danger-bg:  #fbeae8;
+
+  --radius:     18px;
+  --shadow-md:  0 12px 30px rgba(13, 59, 48, 0.10);
+  --shadow-lg:  0 26px 60px rgba(13, 59, 48, 0.20);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-stamp: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+* { box-sizing: border-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background: var(--paper);
+  font-family: 'Manrope', system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .display-font {
+  font-family: 'Fraunces', 'Manrope', serif;
+  letter-spacing: -0.01em;
+}
+
+/* =========================================================
+   Navbar
+   ========================================================= */
+
+.navbar.custom-nav {
+  background: var(--emerald-deep);
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(217, 123, 41, 0.25);
+  display: flex;
+}
+
+.navbar.custom-nav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar-brand.custom-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #fbf7ee !important;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--copper-light), var(--copper) 65%, #a85a17);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--emerald-deep);
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 14px rgba(217, 123, 41, 0.4);
+}
+
+.brand-sub {
+  display: block;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 500;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--copper-light);
+  opacity: 0.9;
+}
+
+.nav-stamp-chip {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--copper-light);
+  border: 1px solid rgba(217, 123, 41, 0.35);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+@media (min-width: 768px) {
+  .nav-stamp-chip { display: inline-flex; }
+}
+
+/* =========================================================
+   Hero + signature scan-line + 3D card
+   ========================================================= */
+
+.hero {
+  position: relative;
+  background:
+    radial-gradient(1100px 480px at 85% -10%, rgba(217, 123, 41, 0.14), transparent 60%),
+    linear-gradient(160deg, var(--emerald-deep) 0%, var(--emerald-mid) 55%, #0e3229 100%);
+  padding: 84px 0 96px;
+  overflow: hidden;
+}
+
+/* dot-grid paper texture instead of a line grid — reads as ledger paper, not circuitry */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(700px 400px at 20% 30%, black, transparent 75%);
+  pointer-events: none;
+}
+
+/* signature element: a slow copper scan-line sweeping the hero,
+   evoking the underwriting engine reading the applicant */
+.scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 120px;
+  top: -120px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(240, 168, 96, 0.16) 45%,
+    rgba(240, 168, 96, 0.28) 50%,
+    rgba(240, 168, 96, 0.16) 55%,
+    transparent
+  );
+  pointer-events: none;
+  animation: scanSweep 7s linear infinite;
+  animation-delay: 0.6s;
+}
+
+@keyframes scanSweep {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(720px); }
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--copper-light);
+  background: rgba(217, 123, 41, 0.12);
+  border: 1px solid rgba(217, 123, 41, 0.32);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 22px;
+  opacity: 0;
+  animation: rise 0.7s var(--ease) 0.05s forwards;
+}
+
+.hero-eyebrow .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--copper);
+  box-shadow: 0 0 0 3px rgba(217, 123, 41, 0.25);
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(217, 123, 41, 0.25); }
+  50%      { box-shadow: 0 0 0 6px rgba(217, 123, 41, 0.10); }
+}
+
+.hero h1 {
+  color: #fbf7ee;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  line-height: 1.12;
+  opacity: 0;
+  animation: rise 0.8s var(--ease) 0.15s forwards;
+}
+
+.hero h1 .accent { color: var(--copper-light); font-style: italic; }
+
+.hero p.lead {
+  color: #cbd6cf;
+  max-width: 480px;
+  font-size: 1.05rem;
+  opacity: 0;
+  animation: rise 0.8s var(--ease) 0.28s forwards;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 28px;
+  margin-top: 30px;
+  opacity: 0;
+  animation: rise 0.8s var(--ease) 0.4s forwards;
+}
+
+.hero-stats .stat b {
+  display: block;
+  font-family: 'Fraunces', serif;
+  color: var(--copper-light);
+  font-size: 1.3rem;
+}
+
+.hero-stats .stat span {
+  font-size: 0.76rem;
+  color: #9fb0a7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- The card --- */
+
+.card-stage {
+  perspective: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  animation: rise 0.9s var(--ease) 0.3s forwards;
+}
+
+.credit-card-3d {
+  position: relative;
+  width: 340px;
+  max-width: 90%;
+  aspect-ratio: 1.586 / 1;
+  border-radius: 20px;
+  background:
+    linear-gradient(135deg, #175544 0%, #0d3b30 45%, #1c7a63 100%);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(217, 123, 41, 0.2);
+  transform-style: preserve-3d;
+  transition: transform 0.25s var(--ease);
+  padding: 26px;
+  color: #f4f1e8;
+  will-change: transform;
+  animation: floatCard 6s ease-in-out infinite;
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0) rotateX(6deg) rotateY(-10deg); }
+  50%      { transform: translateY(-10px) rotateX(4deg) rotateY(-6deg); }
+}
+
+.credit-card-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.16) 45%, transparent 60%);
+  background-size: 220% 220%;
+  animation: shine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shine {
+  0%   { background-position: 130% 0%; }
+  55%  { background-position: -30% 0%; }
+  100% { background-position: -30% 0%; }
+}
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.card-chip {
+  width: 42px;
+  height: 32px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--copper-light), var(--copper) 55%, #8a4f14);
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);
+}
+
+.card-chip::before, .card-chip::after {
+  content: "";
+  position: absolute;
+  background: rgba(13, 59, 48, 0.4);
+}
+
+.card-chip::before { left: 50%; top: 4px; bottom: 4px; width: 1px; transform: translateX(-50%); }
+.card-chip::after   { top: 50%; left: 4px; right: 4px; height: 1px; transform: translateY(-50%); }
+
+.card-network {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--copper-light);
+  opacity: 0.95;
+}
+
+.card-number {
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.14em;
+  font-size: 1.08rem;
+  margin-top: 26px;
+  color: #f4f1e8;
+  opacity: 0.95;
+}
+
+.card-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 20px;
+}
+
+.card-bottom-row .field span {
+  display: block;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a7b8ae;
+}
+
+.card-bottom-row .field b {
+  font-family: 'Space Mono', monospace;
+  font-weight: 400;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+}
+
+/* =========================================================
+   Form section
+   ========================================================= */
+
+.application-section {
+  margin-top: -56px;
+  padding-bottom: 90px;
+  position: relative;
+  z-index: 2;
+}
+
+.application-card {
+  background: var(--paper-card);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  opacity: 0;
+  animation: rise 0.7s var(--ease) 0.15s forwards;
+}
+
+.application-card-header {
+  padding: 30px 40px 22px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.application-card-header h3 {
+  font-weight: 700;
+  font-size: 1.35rem;
+  margin: 0;
+  color: var(--ink);
+}
+
+.application-card-header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.progress-chip {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--emerald-mid);
+  background: var(--copper-dim);
+  border: 1px solid rgba(217, 123, 41, 0.35);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.application-card-body {
+  padding: 36px 40px 44px;
+}
+
+/* --- Section groups (fieldsets) --- */
+
+.form-group-block {
+  margin-bottom: 40px;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: rise 0.6s var(--ease) forwards;
+}
+
+.form-group-block:nth-of-type(1) { animation-delay: 0.05s; }
+.form-group-block:nth-of-type(2) { animation-delay: 0.14s; }
+.form-group-block:nth-of-type(3) { animation-delay: 0.23s; }
+.form-group-block:nth-of-type(4) { animation-delay: 0.32s; }
+
+.group-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.group-heading .num {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--copper-light);
+  background: var(--emerald-deep);
+  min-width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.group-heading h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+
+.group-heading span.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 400;
+  font-family: 'Manrope', sans-serif;
+}
+
+/* --- Inputs --- */
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.form-label i { color: var(--copper); font-size: 0.95rem; }
+
+.form-control, .form-select {
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.94rem;
+  background: #fbfcfb;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--copper);
+  box-shadow: 0 0 0 4px var(--copper-dim);
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.form-control::placeholder { color: #a9b3ac; }
+
+/* =========================================================
+   Submit button — stamps down on click like a ledger seal
+   ========================================================= */
+
+.btn-predict {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  border-radius: 12px;
+  padding: 15px 46px;
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  color: #fbf7ee;
+  background: linear-gradient(135deg, var(--emerald-edge), var(--emerald-deep) 70%);
+  box-shadow: 0 14px 30px rgba(13, 59, 48, 0.35);
+  transition: transform 0.15s var(--ease-stamp), box-shadow 0.2s var(--ease);
+}
+
+.btn-predict:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(13, 59, 48, 0.4);
+  color: #fbf7ee;
+}
+
+.btn-predict:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.btn-predict::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: linear-gradient(115deg, transparent, rgba(240, 168, 96, 0.5), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+}
+
+.btn-predict:hover::before { left: 130%; }
+
+/* =========================================================
+   Footer
+   ========================================================= */
+
+footer.site-footer {
+  background: var(--emerald-deep);
+  color: #a7b8ae;
+  padding: 22px 0;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+footer.site-footer strong { color: var(--copper-light); }
+
+/* =========================================================
+   Result page — verdict rendered as a stamped seal, not a
+   generic progress ring, to match the ledger identity
+   ========================================================= */
+
+.result-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 50% -10%, rgba(217, 123, 41, 0.10), transparent 60%),
+    var(--paper);
+  display: flex;
+  align-items: center;
+  padding: 60px 0;
+}
+
+.result-card {
+  background: var(--paper-card);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--line);
+  padding: 56px 48px;
+  text-align: center;
+  opacity: 0;
+  animation: rise 0.7s var(--ease) 0.1s forwards;
+}
+
+.result-card h1 {
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.result-card .result-sub {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-bottom: 32px;
+}
+
+/* stamp-impression ring: dashed outer ring like an ink stamp,
+   the whole thing lands with a bounce as if pressed onto paper */
+
+.status-ring {
+  width: 118px;
+  height: 118px;
+  margin: 0 auto 26px;
+  position: relative;
+  opacity: 0;
+  transform: scale(2.4) rotate(-10deg);
+  animation: stampImpact 0.5s var(--ease-stamp) forwards;
+}
+
+.status-ring::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--success) 0%, transparent 70%);
+  opacity: 0;
+  animation: glowPulse 1.8s ease-out 0.6s;
+}
+
+.result-page.is-danger .status-ring::before {
+  background: radial-gradient(circle, var(--danger) 0%, transparent 70%);
+}
+
+@keyframes stampImpact {
+  0%   { opacity: 0; transform: scale(2.4) rotate(-10deg); }
+  55%  { opacity: 1; transform: scale(0.92) rotate(2deg); }
+  75%  { transform: scale(1.05) rotate(-1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes glowPulse {
+  0%   { opacity: 0.35; transform: scale(0.85); }
+  100% { opacity: 0;    transform: scale(1.35); }
+}
+
+.status-ring > svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    overflow: visible;
+}
+
+.status-ring circle.track { stroke: var(--line); fill: none; stroke-width: 6; stroke-dasharray: 3 6; }
+
+.status-ring circle.progress {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 314;
+  stroke-dashoffset: 40;
+}
+
+.result-page.is-success .status-ring circle.progress { stroke: var(--success); }
+.result-page.is-danger  .status-ring circle.progress { stroke: var(--danger); }
+
+/* dead-center icon regardless of which glyph (check or cross) is inside */
+.status-icon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 118px;
+    height: 118px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    animation: iconSettle 0.3s ease 0.42s forwards;
+}
+
+.status-icon svg {
+    width: 42px;
+    height: 42px;
+    overflow: visible;
+}
+
+@keyframes iconSettle {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.status-icon .check, .status-icon .cross-a, .status-icon .cross-b {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5.5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: draw 0.3s ease 0.45s forwards;
+}
+
+.status-icon .cross-b { animation-delay: 0.55s; }
+
+.result-page.is-success .status-icon .check { stroke: var(--success); }
+.result-page.is-danger  .status-icon .cross-a,
+.result-page.is-danger  .status-icon .cross-b { stroke: var(--danger); }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.result-badge {
+  display: inline-block;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+  opacity: 0;
+  animation: rise 0.5s var(--ease) 0.7s forwards;
+}
+
+.result-page.is-success .result-badge { background: var(--success-bg); color: var(--success); }
+.result-page.is-danger  .result-badge { background: var(--danger-bg); color: var(--danger); }
+
+.result-message {
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 420px;
+  margin: 0 auto 30px;
+  line-height: 1.55;
+  opacity: 0;
+  animation: rise 0.5s var(--ease) 0.8s forwards;
+}
+
+.btn-again {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--emerald-deep);
+  background: var(--emerald-deep);
+  color: #fbf7ee;
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 12px 26px;
+  border-radius: 10px;
+  transition: transform 0.2s var(--ease), background 0.2s ease;
+  text-decoration: none;
+  opacity: 0;
+  animation: rise 0.5s var(--ease) 0.9s forwards;
+}
+
+.btn-again:hover {
+  transform: translateY(-2px);
+  background: var(--emerald-mid);
+  color: var(--copper-light);
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 991px) {
+  .card-stage { margin-top: 40px; }
+  .application-card-header, .application-card-body { padding-left: 26px; padding-right: 26px; }
+}
+
+@media (max-width: 575px) {
+  .result-card { padding: 40px 26px; }
+}
